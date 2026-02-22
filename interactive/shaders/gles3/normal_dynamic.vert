@@ -12,6 +12,7 @@ layout (location = 3) in uvec4 BoneIndex;	// bone index in pose matrix list
 layout (location = 4) in vec4 BoneWeight;	// bone weight
 layout (location = 5) in uint TexIndex;		// texture index
 
+
 // what the fuck
 struct Light {
 	vec4 aa; // light position
@@ -23,7 +24,7 @@ struct Light {
 layout (std140) uniform Matrices {
     mat4 projection;
     mat4 view;
-	vec3 view_pos;
+	vec4 view_pos;
 };
 
 layout (std140) uniform ModelMatrices {
@@ -49,8 +50,26 @@ layout (std140) uniform Bones {
 };
 
 out vec3 vert_color;
+out vec3 vert_color_add;
 out vec2 vert_uv;
+out float vert_reflectivity;
 flat out uint vert_tex_index;
+
+out vec3 v_out;
+out vec3 n_out;
+flat out uint TexIndex_out;
+
+flat out vec3 flat_v;
+
+flat out uvec4 f_model_lights;
+flat out vec4 f_ambient_color;
+flat out vec3 f_sun_direction;
+flat out vec3 f_sun_color;
+flat out float f_sun_weight;
+flat out vec4 f_color;
+flat out vec4 f_specular;
+flat out vec4 f_texture_transform;
+
 
 void main() {
 	// transform vertex with each pose matrix
@@ -77,39 +96,96 @@ void main() {
 	
 	// get both vertex position and vertex normal into world space
 	vec3 v = vec3(model * posed);
+	v_out = vec3(model * posed);
 	vec3 n = normalize(vec3(model * vec4(normal.xyz, 0.0)));
+	n_out = normalize(vec3(model * vec4(normal.xyz, 0.0)));
 	
-	// light math
-	float distance1 = length(vec3(scene_lights[model_lights.x].aa) - v);
+	flat_v = v_out;
+	
+	// GOURAUD SHADING START
+	
+	// calculate distances to light sources
+	/*float distance1 = length(vec3(scene_lights[model_lights.x].aa) - v);
 	float distance2 = length(vec3(scene_lights[model_lights.y].aa) - v);
 	float distance3 = length(vec3(scene_lights[model_lights.z].aa) - v);
 	float distance4 = length(vec3(scene_lights[model_lights.w].aa) - v);
 	
-	// ambrient color light math
+	// calculate vertex -> light vectors
+	vec3 v_to_light1 = normalize(vec3(scene_lights[model_lights.x].aa) - v);
+	vec3 v_to_light2 = normalize(vec3(scene_lights[model_lights.y].aa) - v);
+	vec3 v_to_light3 = normalize(vec3(scene_lights[model_lights.z].aa) - v);
+	vec3 v_to_light4 = normalize(vec3(scene_lights[model_lights.w].aa) - v);
+	
+	// calculate light attenuation by distance
+	float attenuation1 = max(dot(n, v_to_light1), 0.0) * (1.0 / (1.0 + 0.09 * distance1 + 0.032 * (distance1 * distance1)));
+	float attenuation2 = max(dot(n, v_to_light2), 0.0) * (1.0 / (1.0 + 0.09 * distance2 + 0.032 * (distance2 * distance2)));
+	float attenuation3 = max(dot(n, v_to_light3), 0.0) * (1.0 / (1.0 + 0.09 * distance3 + 0.032 * (distance3 * distance3)));
+	float attenuation4 = max(dot(n, v_to_light4), 0.0) * (1.0 / (1.0 + 0.09 * distance4 + 0.032 * (distance4 * distance4)));
+	
+	float directionality1 = clamp(pow(max(dot(vec3(scene_lights[model_lights.x].cc), -v_to_light1), 0.0), scene_lights[model_lights.x].cc.w), 0.0, 1.0);
+	float directionality2 = clamp(pow(max(dot(vec3(scene_lights[model_lights.y].cc), -v_to_light2), 0.0), scene_lights[model_lights.y].cc.w), 0.0, 1.0);
+	float directionality3 = clamp(pow(max(dot(vec3(scene_lights[model_lights.z].cc), -v_to_light3), 0.0), scene_lights[model_lights.z].cc.w), 0.0, 1.0);
+	float directionality4 = clamp(pow(max(dot(vec3(scene_lights[model_lights.w].cc), -v_to_light4), 0.0), scene_lights[model_lights.w].cc.w), 0.0, 1.0);
+
+	// take in ambient color and add sun color
 	vert_color = vec3(ambient_color);
 	vert_color += sun_color * max(dot(n, normalize(sun_direction)), 0.0);
 	vert_color *= sun_weight;
 	
-	// more light math
-	vert_color += vec3(scene_lights[model_lights.x].bb) * max(dot(n, normalize(vec3(scene_lights[model_lights.x].aa) - v)), 0.0) * (1.0 / (1.0 + 0.09 * distance1 + 0.032 * (distance1 * distance1)));
-	vert_color += vec3(scene_lights[model_lights.y].bb) * max(dot(n, normalize(vec3(scene_lights[model_lights.y].aa) - v)), 0.0)* (1.0 / (1.0 + 0.09 * distance2 + 0.032 * (distance2 * distance2)));
-	vert_color += vec3(scene_lights[model_lights.z].bb) * max(dot(n, normalize(vec3(scene_lights[model_lights.z].aa) - v)), 0.0)* (1.0 / (1.0 + 0.09 * distance3 + 0.032 * (distance3 * distance3)));
-	vert_color += vec3(scene_lights[model_lights.w].bb) * max(dot(n, normalize(vec3(scene_lights[model_lights.w].aa) - v)), 0.0)* (1.0 / (1.0 + 0.09 * distance4 + 0.032 * (distance4 * distance4)));
+	// add in light colors
+	vert_color += vec3(scene_lights[model_lights.x].bb) * attenuation1 * directionality1;
+	vert_color += vec3(scene_lights[model_lights.y].bb) * attenuation2 * directionality2;
+	vert_color += vec3(scene_lights[model_lights.z].bb) * attenuation3 * directionality3;
+	vert_color += vec3(scene_lights[model_lights.w].bb) * attenuation4 * directionality4;
 	
-	// do specular stuff
-	vec3 view_dir = normalize(view_pos - v);
+	// calculate specular intensities
+	vec3 view_dir = normalize(vec3(view_pos) - v);
 	float specular1 = pow(max(dot(view_dir, reflect(-normalize(vec3(scene_lights[model_lights.x].aa) - v), n)), 0.0), specular[TexIndex].y);
 	float specular2 = pow(max(dot(view_dir, reflect(-normalize(vec3(scene_lights[model_lights.y].aa) - v), n)), 0.0), specular[TexIndex].y);
 	float specular3 = pow(max(dot(view_dir, reflect(-normalize(vec3(scene_lights[model_lights.z].aa) - v), n)), 0.0), specular[TexIndex].y);
 	float specular4 = pow(max(dot(view_dir, reflect(-normalize(vec3(scene_lights[model_lights.w].aa) - v), n)), 0.0), specular[TexIndex].y);
-	vert_color += specular[TexIndex].x * specular1 * vec3(scene_lights[model_lights.x].bb);
-	vert_color += specular[TexIndex].x * specular2 * vec3(scene_lights[model_lights.y].bb);
-	vert_color += specular[TexIndex].x * specular3 * vec3(scene_lights[model_lights.z].bb);
-	vert_color += specular[TexIndex].x * specular4 * vec3(scene_lights[model_lights.w].bb);
+	
+	// calculate specular color
+	vec3 specular_color = vec3(0.0, 0.0, 0.0);
+	specular_color += specular[TexIndex].x * specular1 * vec3(scene_lights[model_lights.x].bb) * directionality1;
+	specular_color += specular[TexIndex].x * specular2 * vec3(scene_lights[model_lights.y].bb) * directionality2;
+	specular_color += specular[TexIndex].x * specular3 * vec3(scene_lights[model_lights.z].bb) * directionality3;
+	specular_color += specular[TexIndex].x * specular4 * vec3(scene_lights[model_lights.w].bb) * directionality4;
 	
 	// add material color
 	vert_color *= vec3(colors[TexIndex]);
 	
+	// add specular color
+	vert_color_add = mix(vec3(0.0, 0.0, 0.0), specular_color, specular[TexIndex].z);
+	vert_color += mix(specular_color, vec3(0.0, 0.0, 0.0), specular[TexIndex].z);*/
+	
+	// GOURAUD SHADING END
+	
+	TexIndex_out = TexIndex;
+	
+	
+	
+	
+	
+	
+	
+	
+	f_model_lights = model_lights;
+	f_ambient_color = ambient_color;
+	f_sun_direction = sun_direction;
+	f_sun_color = sun_color;
+	f_sun_weight = sun_weight;
+	f_color = colors[TexIndex];
+	f_specular = specular[TexIndex];
+	//f_texture_transform = texture_transforms[TexIndex];
+	
+	
+	
+	
+	
+	//vec3 reflection = reflect(-view_dir, n);
+	//vert_reflection = vec3(reflection.x /4.0 + 0.25, reflection.y /2.0 + 0.5, reflection.z);
+	vert_reflectivity = specular[TexIndex].w;
     vert_uv = VertUV;
 	vert_tex_index = TexIndex;
 }

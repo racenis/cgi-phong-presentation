@@ -14,14 +14,14 @@ layout (location = 5) in uint TexIndex;		// texture index
 layout (std140) uniform Matrices {
     mat4 projection;
     mat4 view;
-	vec3 view_pos;
+	vec4 view_pos;
 };
 
 layout (std140) uniform ModelMatrices {
     mat4 model;
 	uvec4 model_lights;
-	vec3 sun_direction;
-	vec3 sun_color;
+	vec4 sun_direction;
+	vec4 sun_color;
 	vec4 ambient_color;
 	float time;
 	float sun_weight;
@@ -29,6 +29,10 @@ layout (std140) uniform ModelMatrices {
 	float screen_height;
 	vec4 colors[15];
 	vec4 specular[15];
+	vec4 texture_transforms[15];
+	vec4 l00;
+    vec4 l1m1; vec4 l10; vec4 l11;
+    vec4 l2m2; vec4 l2m1; vec4 l20; vec4 l21; vec4 l22;
 };
 
 out vec2 vert_uv;
