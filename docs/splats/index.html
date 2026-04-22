@@ -1,0 +1,383 @@
+<html>
+<head>
+<title>
+	Gaussian Splatting
+</title>
+</head>
+<body>
+
+<center>
+<table width="800" border="1">
+<tr>
+<td>
+
+<center>
+<br/><br/><br/>
+<h1>
+	Gaussian Splatting
+</h1>
+<h2>
+What's it and what it do?
+</h2>
+<br/><br/><br/>
+<i>
+3 new and exciting research directions included for free!<br/><br/>
+</i>
+
+<br/><br/><br/><br/><br/>
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+Why's it?
+</h1>
+
+<table width="400"><tr><td>
+<ul>
+<li>Last week's arxiv.org pre-prints on CG: <b>30</b></li>
+<li>Mention splatting: <b>9</b></li>
+<li>Very active area of research.</li>
+</ul>
+</td></tr></table>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+Problem
+</h1>
+<h2>
+<u>Low hanging fruits are already picked</u>
+</h2>
+
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<img src="lowhanging.jpg"/>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</center>
+
+</td>
+</tr>
+
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+What's a splat?
+</h1>
+
+
+<h2>
+1D Gaussian
+</h2>
+<img src="gaussian1d.jpg"/>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h2>
+2D Gaussian
+</h2>
+<img src="gaussian2d.jpg"/>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h2>
+3D Gaussian -&gt; 2D Gaussian
+</h2>
+
+<video width="640" height="360" controls loop>
+<source src="bicycle.mp4" type="video/mp4"/>
+<img src="bicycle.mp4"/>
+</video>
+<p><i>Kerbl, B., et al. (2023). 3D Gaussian Splatting for Real-Time Radiance Field Rendering.</i></p>
+
+<h2>
+Point Cloud (not as good)
+</h2>
+<img src="cloud.jpg"/>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+
+
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+How they're made
+</h1>
+<h2>
+194 pictures like these:
+</h2>
+
+<img src="inpu1.jpg"/>
+<br/><br/><br/>
+<img src="inpu2.jpg"/>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+It's Like a Point Cloud, But Better
+</h1>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+Ideas For Future Research
+</h1>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+Texture Mapping Alternative
+</h1>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+
+<h3>Improving a model with textures</h3>
+<img src="tex1.png" width="640" height="480"/>
+<br/><br/><br/>
+
+<img src="tex2.png" width="640" height="480"/>
+<br/><br/><br/>
+
+<h3>What's a texture?</h3>
+<img src="tex3.png"/>
+<br/><br/><br/>
+
+<img src="tex4.jpg"/>
+<br/><br/><br/>
+
+<img src="tex5.jpg"/>
+<br/><br/><br/>
+
+<img src="tex6.jpg"/>
+<p><i>Efros, A. A., & Freeman, W. T. (2023). Image Quilting for Texture Synthesis and Transfer. In Seminal Graphics Papers: Pushing the Boundaries, Volume 2. ACM.</i></p>
+<br/><br/><br/>
+
+<h3>Problems with textures</h3>
+<img src="tex7.png" width="640" height="480"/>
+<br/><br/><br/>
+
+<img src="tex8.png" width="640" height="480"/>
+<br/><br/><br/>
+
+<h3>Solution using Gaussian splatting?</h3>
+<img src="tex9.jpg"/>
+<br/><br/><br/>
+
+<img src="tex10.jpg" width="640" height="480"/>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+Blending Gaussian Videos
+</h1>
+
+<img src="morph.jpg"/>
+
+<p><i>Li, M., et al. (2026). SemMorph3D: Unsupervised Semantic-Aware 3D Morphing via Mesh-Guided Gaussians.</i></p>
+
+<br/><br/><br/>
+
+<video width="640" height="360" controls loop>
+<source src="spinach.mp4" type="video/mp4"/>
+<img src="spinach.mp4"/>
+</video>
+
+<p><i>Wu, G., et al. (2024). 4D Gaussian Splatting for Real-Time Dynamic Scene Rendering.</i></p>
+
+
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+Dealing With Low Quality Input Data
+</h1>
+
+<table width="400"><tr><td>
+<ul>
+<li>Not many pictures</li>
+<li>Bad angles</li>
+<li>Impact of atmospheric conditions</li>
+<li>Weird lighting</li>
+<li>Etc.</li>
+</ul>
+</td></tr></table>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</center>
+
+</td>
+</tr>
+
+<!-- ----------------------------------------------------------------------- -->
+
+<tr>
+<td>
+
+<center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<h1>
+Thanks for Coming to My TED Talk
+</h1>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</td>
+</tr>
+
+</table>
+</center>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+<br/><br/><br/>
+<br/><br/><br/>
+
+</body>
+</html>
